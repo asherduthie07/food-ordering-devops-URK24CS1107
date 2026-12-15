@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Counter | Food ordering</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script type="module" src="{{ url_for('static', filename='ordering.js') }}"></script>
+</head>
+<body>
+    <header class="site-header">
+        <nav class="container nav" aria-label="Main navigation">
+            <a class="brand" href="/">counter<span>.</span></a>
+            <div class="nav-actions">
+                <a href="#menu">Menu</a>
+                <button class="nav-button" id="open-orders" type="button">My orders</button>
+                <a class="cart-link" href="#cart">Cart <span id="cart-count">0</span></a>
+            </div>
+        </nav>
+    </header>
+    <main class="container">
+        <section class="hero" aria-labelledby="hero-heading">
+            <div class="hero-copy">
+                <h1 id="hero-heading">Good food.<br>Coming right up.</h1>
+                <p>From a quick bite to a meal worth sitting down for.</p>
+                <a class="hero-link" href="#menu">Browse the menu <span aria-hidden="true">↓</span></a>
+            </div>
+            <div class="hero-image" role="img" aria-label="Burger and golden fries"></div>
+        </section>
+
+        <div class="order-layout">
+            <section id="menu" aria-labelledby="menu-heading">
+                <h2 id="menu-heading">The menu</h2>
+                <ul class="menu-list">
+                    {% for id, item in menu.items() %}
+                    <li class="menu-item">
+                        <div class="dish-icon dish-{{ id }}" aria-hidden="true">{{ details[id][0] }}</div>
+                        <div class="dish-copy">
+                            <h3>{{ item.name }}</h3>
+                            <p>{{ details[id][1] }}</p>
+                            <span class="price">₹{{ item.price }}</span>
+                        </div>
+                        <button class="add-button" type="button" data-add="{{ id }}" aria-label="Add {{ item.name }} to cart">+ Add</button>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </section>
+
+            <aside class="cart" id="cart" aria-labelledby="cart-heading">
+                <h2 id="cart-heading">Your cart</h2>
+                <p class="muted" id="empty-cart">Add something from the menu to get started.</p>
+                <ul class="cart-items" id="cart-items"></ul>
+                <div class="cart-total"><span>Total</span><strong id="cart-total">₹0</strong></div>
+                <button class="primary" type="button" id="open-checkout" disabled>Checkout</button>
+                <p class="sr-only" id="cart-update" role="status"></p>
+            </aside>
+        </div>
+    </main>
+
+    <dialog id="checkout-dialog" aria-labelledby="checkout-heading">
+        <div class="dialog-heading">
+            <h2 id="checkout-heading">Delivery details</h2>
+            <button class="close" type="button" data-close aria-label="Close checkout">×</button>
+        </div>
+        <form id="checkout-form">
+            <label for="customer-name">Full name</label>
+            <input id="customer-name" name="name" autocomplete="name" required maxlength="120">
+            <label for="customer-address">Delivery address</label>
+            <textarea id="customer-address" name="address" autocomplete="street-address" required maxlength="500" rows="3"></textarea>
+            <p class="message" id="checkout-message" role="alert" hidden></p>
+            <button class="primary" id="place-order" type="submit">Place order</button>
+        </form>
+    </dialog>
+
+    <dialog id="order-dialog" aria-labelledby="order-heading">
+        <div class="dialog-heading">
+            <h2 id="order-heading">My orders</h2>
+            <button class="close" type="button" data-close aria-label="Close orders">×</button>
+        </div>
+        <div id="order-content"></div>
+        <p class="message" id="order-message" role="alert" hidden></p>
+    </dialog>
+    <template id="cart-line">
+        <li>
+            <div><strong class="line-name"></strong><span class="line-total"></span></div>
+            <div class="stepper">
+                <button type="button" class="decrease">−</button>
+                <span class="quantity"></span>
+                <button type="button" class="increase">+</button>
+            </div>
+        </li>
+    </template>
+    <script type="application/json" id="menu-data">{{ menu | tojson }}</script>
+</body>
+</html>
